@@ -21,11 +21,12 @@ export function ProjectDetailPage({
   onNavigateHome,
   onSelectProject,
 }: ProjectDetailPageProps) {
-  const currentIndex = PROJECTS.findIndex((p) => p.slug === project.slug);
-  const previousProject = currentIndex > 0 ? PROJECTS[currentIndex - 1] : null;
+  const visibleProjects = PROJECTS.filter((p) => p.featured);
+  const currentIndex = visibleProjects.findIndex((p) => p.slug === project.slug);
+  const previousProject = currentIndex > 0 ? visibleProjects[currentIndex - 1] : null;
   const nextProject =
-    currentIndex >= 0 && currentIndex < PROJECTS.length - 1
-      ? PROJECTS[currentIndex + 1]
+    currentIndex >= 0 && currentIndex < visibleProjects.length - 1
+      ? visibleProjects[currentIndex + 1]
       : null;
 
   return (

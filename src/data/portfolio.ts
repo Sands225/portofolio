@@ -10,7 +10,6 @@ export interface ProjectEvaluation {
 export interface ProjectLink {
   label: 'Repository' | 'Live Demo' | 'Write-up';
   href: string;
-  isPlaceholder?: boolean;
 }
 
 export interface Project {
@@ -26,7 +25,6 @@ export interface Project {
   metricValue: string;
   metricContext: string;
   summary: string;
-  architectureHighlights?: string[];
   caseStudy: {
     problem: string;
     role: string;
@@ -52,7 +50,6 @@ export interface ExperienceItem {
   period: string;
   kind: 'role' | 'recognition';
   summary: string;
-  highlights: string[];
 }
 
 export interface StackGroup {
@@ -81,19 +78,15 @@ export const PORTFOLIO_SITE = {
   manifestoQuote:
     "Yesterday is history, tomorrow is a mystery, today is a gift—that's why it's called the present.",
   manifestoAuthor: 'Anonymous',
-  manifestoClosing: 'Available for AI/ML engineering internships starting July 2027',
-  // [DUMMY] Replace availability window and expected graduation if needed before launch
   availability: {
     badge: 'OPEN FOR DATA ENGINEERING AND AI/ML INTERNSHIP',
-    statusText: 'Seeking AI/ML engineering internship (remote or on-site)',
   },
-  // [DUMMY] Replace with verified personal email and hosted resume PDF URL
   email: 'sandikakadek2018@gmail.com',
+  // [DUMMY] Replace with hosted resume PDF URL
   resumeUrl: '#contact',
   location: 'Bali, Indonesia',
   copyrightYear: '2026',
   portraitPath: '/projects/self-photo.png',
-  footerVisualPath: '/workspace-footer.jpg',
   seo: {
     defaultTitle: 'I Made Sandika Wijaya — Data Science & AI Engineer',
     defaultDescription:
@@ -136,21 +129,12 @@ export const EDUCATION_ITEMS: EducationItem[] = [
   }
 ];
 
-export const PROJECT_CATEGORIES: readonly ('All' | ProjectCategory)[] = [
-  'All',
-  'GEN AI/RAG',
-  'Computer Vision',
-  'NLP/ML',
-  'Full-Stack',
-] as const;
-
 export const PROJECTS: Project[] = [
   {
-    slug: 'Financial Insight (FinSight) RAG',
+    slug: 'finsight-rag',
     orderIndex: '01',
-    // [DUMMY] Replace with real FinSight screenshot in public/projects/finsight.jpg
-    imagePath: '/projects/finsight.jpg',
-    imageAlt: 'FinSight agentic financial RAG dashboard preview',
+    imagePath: '/projects/finsight.png',
+    imageAlt: 'FinSight agentic financial RAG web interface',
     title: 'FinSight RAG',
     featured: true,
     category: 'GEN AI/RAG',
@@ -161,11 +145,6 @@ export const PROJECTS: Project[] = [
     metricContext: 'K=5 · 50 hand-written queries',
     summary:
       'Structured retrieval and reasoning pipeline built for Indonesian Stock Exchange (IDX) XBRL financial filings, pairing deterministic taxonomy filtering with semantic retrieval.',
-    architectureHighlights: [
-      'XBRL taxonomy parser preserving fiscal-period and statement hierarchy',
-      'Metadata-filtered ChromaDB retrieval with agentic query routing',
-      'Citation-bound synthesis returning line-item provenance per answer',
-    ],
     caseStudy: {
       problem:
         'Publicly listed Indonesian companies publish standardized XBRL filings on IDX, yet financial analysts still spend hours reconciling multi-period balance sheets and footnotes. Naive chunk-based RAG splits tables across boundaries and retrieves numbers from the wrong fiscal period or entity.',
@@ -190,53 +169,51 @@ export const PROJECTS: Project[] = [
     },
     stack: ['Python', 'LangChain', 'ChromaDB', 'FastAPI', 'XBRL'],
     links: [
-      // [DUMMY] Replace with real GitHub repo, demo, and write-up URLs
-      { label: 'Repository', href: 'https://github.com/sands225', isPlaceholder: true },
-      { label: 'Write-up', href: '#contact', isPlaceholder: true },
+      { label: 'Live Demo', href: 'https://finsight.sandikawijaya.my.id' },
+      // [DUMMY] Replace with specific FinSight GitHub repo URL
+      { label: 'Repository', href: 'https://github.com/sands225' },
     ],
   },
   {
     slug: 'indobert-news-classifier',
     orderIndex: '02',
-    // [DUMMY] Replace with real IndoBERT screenshot in public/projects/indobert.jpg
+    // [DUMMY] Replace with real IndoBERT plot/screenshot in public/projects/indobert.jpg
     imagePath: '/projects/indobert.jpg',
     imageAlt: 'IndoBERT financial news classification evaluation preview',
     title: 'IndoBERT News Classifier',
     featured: true,
     category: 'NLP/ML',
     year: '2026',
-    tagline: 'Fine-tuned on 4,400 IDX Channel articles',
-    metricValue: '91.20% test accuracy',
-    // [DUMMY] Confirm class count and test split ratio before launch
-    metricContext: '3 classes · 15% test split',
+    tagline: 'TextCNN, BiGRU, and IndoBERT benchmark on 3,070 IDX Channel articles',
+    metricValue: '91.12% test F1',
+    metricContext: '4 categories · 8-Layer Frozen IndoBERT',
     summary:
       'Benchmarked TextCNN, BiGRU, and IndoBERT (Full FT vs. 8-Layer Frozen) across 4 IDX Channel news categories, achieving a 91.12% test F1-score with Frozen IndoBERT on 3,070 cleaned articles.',
     caseStudy: {
       problem:
-        'General-purpose multilingual sentiment models struggle with Indonesian capital-market idioms, corporate action jargon, and neutral reporting styles common on financial news desks.',
+        'Indonesian financial news articles share overlapping market vocabulary across categories, making it unclear whether lightweight sequence models suffice or if pretrained transformer encoders justify their compute cost.',
       role:
-        'ML Engineer. Curated and cleaned the 4,400-article corpus, designed the stratified train/validation/test pipeline, ran fine-tuning sweeps in PyTorch, and inspected per-class confusion matrices.',
+        'ML Engineer. Cleaned and deduplicated 3,070 IDX Channel articles across 4 categories, built the PyTorch training and evaluation suite, and compared TextCNN, BiGRU, Full Fine-Tuned IndoBERT, and 8-Layer Frozen IndoBERT.',
       architectureAndTradeoffs: [
-        'Fine-tuned a pretrained Indonesian BERT encoder (IndoBERT) rather than training a lighter TF-IDF + linear model alone, trading higher GPU inference cost for stronger disambiguation of nuanced financial headlines.',
-        'Truncated long articles to headline + lead paragraphs (512-token window) after observing that market-moving signals concentrate in the first three paragraphs.',
-        'Applied class-weighted cross-entropy and early stopping on validation macro-F1 to prevent majority-class drift.',
+        'Freezing the first 8 transformer layers of IndoBERT outperformed full fine-tuning on the 3,070-article dataset, reducing overfitting and training time while preserving Indonesian domain representations.',
+        'Included TextCNN and BiGRU as lightweight baselines to verify that transformer gains were worth the higher inference footprint.',
+        'Truncated long articles to headline and lead paragraphs where category signals are most concentrated.',
       ],
       evaluation: {
-        // [DUMMY] Confirm exact class definitions and baseline score before launch
-        metric: '91.20% test accuracy',
-        dataset: '4,400 Indonesian financial news articles (IDX Channel)',
-        split: '70% train / 15% validation / 15% stratified hold-out test (660 articles)',
-        baseline: 'TF-IDF + Logistic Regression baseline (~83.4% test accuracy)',
+        metric: '91.12% test F1-score (8-Layer Frozen IndoBERT)',
+        dataset: '3,070 cleaned IDX Channel news articles across 4 categories',
+        split: 'Stratified train / validation / hold-out test split',
+        baseline: 'TextCNN, BiGRU, and Full Fine-Tuned IndoBERT under identical splits',
       },
       limitations: [
-        'Trained exclusively on IDX Channel editorial style; generalization to social media commentary or other financial publishers requires domain-adaptation checks.',
-        'Borderline articles mixing positive revenue growth with negative margin guidance remain the primary source of misclassifications.',
+        'Trained exclusively on IDX Channel editorial style; generalization to other Indonesian news outlets requires out-of-domain evaluation.',
+        'Articles bridging two financial topics (e.g., macro policy affecting banking stocks) remain the main source of category confusion.',
       ],
     },
     stack: ['PyTorch', 'IndoBERT', 'scikit-learn', 'Python'],
     links: [
-      // [DUMMY] Replace with real repository / Kaggle notebook link
-      { label: 'Repository', href: 'https://github.com/sands225', isPlaceholder: true },
+      // [DUMMY] Replace with specific IndoBERT GitHub repo URL
+      { label: 'Repository', href: 'https://github.com/sands225' },
     ],
   },
   {
@@ -279,8 +256,8 @@ export const PROJECTS: Project[] = [
     stack: ['React', 'Tailwind CSS', 'Laravel', 'PostgreSQL', 'Redis'],
     links: [
       // [DUMMY] Replace with real repo / live demo URL
-      { label: 'Repository', href: 'https://github.com/Sands225', isPlaceholder: true },
-      { label: 'Live Demo', href: '#contact', isPlaceholder: true },
+      { label: 'Repository', href: 'https://github.com/Sands225' },
+      { label: 'Live Demo', href: '#contact' },
     ],
   },
   {
@@ -317,7 +294,7 @@ export const PROJECTS: Project[] = [
     },
     stack: ['PyTorch', 'timm', 'OpenCV', 'scikit-learn'],
     links: [
-      { label: 'Repository', href: 'https://github.com/sands225', isPlaceholder: true },
+      { label: 'Repository', href: 'https://github.com/sands225' },
     ],
   },
   {
@@ -357,7 +334,7 @@ export const PROJECTS: Project[] = [
     },
     stack: ['Ultralytics YOLO', 'PyTorch', 'OpenCV'],
     links: [
-      { label: 'Repository', href: 'https://github.com/sands225', isPlaceholder: true },
+      { label: 'Repository', href: 'https://github.com/sands225' },
     ],
   },
   {
@@ -393,7 +370,7 @@ export const PROJECTS: Project[] = [
     },
     stack: ['Ultralytics YOLO', 'FastAPI', 'OpenCV', 'Docker'],
     links: [
-      { label: 'Repository', href: 'https://github.com/sands225', isPlaceholder: true },
+      { label: 'Repository', href: 'https://github.com/sands225' },
     ],
   },
   {
@@ -430,7 +407,7 @@ export const PROJECTS: Project[] = [
     },
     stack: ['scikit-learn', 'SHAP/LIME', 'Python'],
     links: [
-      { label: 'Write-up', href: '#contact', isPlaceholder: true },
+      { label: 'Write-up', href: '#contact' },
     ],
   },
 ];
@@ -444,11 +421,7 @@ export const EXPERIENCE_ITEMS: ExperienceItem[] = [
     period: 'Feb 2026 — Dec 2026',
     kind: 'role',
     summary:
-      'Directing the Data Science division at Technology Artisan, Universitas Udayana; designing structured AI and Machine Learning curricula, delivering technical lectures, and leading hands-on workshops.',
-    highlights: [
-      'Authored structured learning curricula spanning Artificial Intelligence, Machine Learning, and applied model evaluation',
-      'Organized technical workshops and delivered instructional sessions for undergraduate student cohorts',
-    ],
+      'Lead the Data Science division at TecArt. Design the AI and Machine Learning curriculum, run technical workshops, and teach core modeling topics to student members.',
   },
   {
     id: 'unud-db-assistant',
@@ -458,11 +431,7 @@ export const EXPERIENCE_ITEMS: ExperienceItem[] = [
     period: 'Feb 2026 — Jun 2026',
     kind: 'role',
     summary:
-      'Authoring practical laboratory assessments and mentoring undergraduate students in relational database engineering—from conceptual ERD and Physical Data Modeling (PDM) to SQL implementation across DDL and DML.',
-    highlights: [
-      'Designed graded practicum problem sets covering relational schema design, ERD, and PDM',
-      'Guided students through hands-on SQL querying, DDL schema definition, and DML data manipulation',
-    ],
+      'Write lab exercises and guide undergraduate students through relational database design, from ERD and Physical Data Modeling (PDM) to writing SQL DDL and DML queries.',
   },
   {
     id: 'tecart-staff-de',
@@ -472,11 +441,7 @@ export const EXPERIENCE_ITEMS: ExperienceItem[] = [
     period: 'Feb 2025 — Dec 2025',
     kind: 'role',
     summary:
-      'Co-organized technical workshops and prepared foundational instructional materials covering data engineering workflows, data preparation, and structured storage for student members.',
-    highlights: [
-      'Developed workshop slide decks, exercises, and guided lab materials for the Data Engineering division',
-      'Supported facilitation of student technical sessions and practical troubleshooting',
-    ],
+      'Co-organized Data Engineering workshops and prepared study materials covering data preparation and relational storage for student members.',
   },
   {
     id: 'unud-alprog-assistant',
@@ -486,11 +451,7 @@ export const EXPERIENCE_ITEMS: ExperienceItem[] = [
     period: 'Aug 2025 — Dec 2025',
     kind: 'role',
     summary:
-      'Prepared programming laboratory assignments and mentored first-year undergraduates in foundational algorithmic thinking using C, alongside coaching on structured academic lab report writing and formatting.',
-    highlights: [
-      'Authored foundational C programming problem sets and evaluated student implementations during weekly labs',
-      'Guided freshmen on algorithmic problem decomposition and formal academic technical report formatting',
-    ],
+      'Prepared lab assignments and mentored freshmen on foundational algorithms in C, along with structured academic lab report formatting.',
   },
 ];
 
